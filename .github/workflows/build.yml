@@ -32,3 +32,4 @@ jobs:
           name: EVER-GUARDIAN-JAR
           path: target/*.jar
           if-no-files-found: error
+
