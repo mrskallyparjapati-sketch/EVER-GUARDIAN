@@ -16,20 +16,33 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Find Maven Project
+        id: project
+        run: |
+          POM=$(find . -type f -name pom.xml -not -path './.git/*' | head -n 1)
+
+          if [ -z "$POM" ]; then
+            echo "ERROR: pom.xml not found!"
+            echo "Please upload the complete Maven source project."
+            exit 1
+          fi
+
+          echo "pom=$POM" >> "$GITHUB_OUTPUT"
+          echo "Found Maven project: $POM"
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
 
-      - name: Build with Maven
-        run: mvn -B clean package
+      - name: Build Plugin
+        run: mvn -B -f "${{ steps.project.outputs.pom }}" clean package
 
       - name: Upload Plugin JAR
         uses: actions/upload-artifact@v4
         with:
           name: EVER-GUARDIAN-JAR
-          path: target/*.jar
+          path: |
+            **/target/*.jar
           if-no-files-found: error
-
